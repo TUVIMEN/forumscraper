@@ -19,9 +19,9 @@
 .user_extras {
     .pairs1 div .message-userExtras; dl l@[1]; {
         .key dt; {
-            * title | "%(title)v\a",
+            * title | "%(title)v" ||
             * l@[0] | "%i"
-        } / sed "s/^\a*//;s/\a.*//",
+        },
         .value dd | "%i",
     } | ,
 

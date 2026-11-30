@@ -78,7 +78,7 @@ class xenforo2(ForumExtractor):
                 obj = reliq(
                     self.session.get_json(reactions_url, **settings["requests"])[
                         "html"
-                    ]["content"].translate(str.maketrans("", "", "\n\t"))
+                    ]["content"]
                 )
 
                 t = obj.json(Path("xenforo2/reactions.reliq"))
@@ -101,22 +101,18 @@ class xenforo2(ForumExtractor):
 
             posts = []
 
-            rq = reliq(
-                rq.get_data().translate(str.maketrans("", "", "\n\t\r\a")), ref=rq.ref
-            )
+            rq = reliq(rq.get_data(), ref=rq.ref)
 
-            for rq in self.next(rq, settings, state, path, trim=True):
-                post_tags = rq.search(r"""
+            for rq in self.next(rq, settings, state, path):
+                post_tags = rq.filter(r"""
                         [0] div c@[2:] .california-article-post,
                         div #E>(js-)?post-[0-9]+ ||
-                        div #thread-main-section; div .MessageCard l@[1] | "%i\n" ||
+                        div #thread-main-section; div .MessageCard l@[1] ||
                         article id ||
-                        div .block-container; div .MessageCard | "%i\n"
-                """).split("\n")[:-1]
+                        div .block-container; div .MessageCard
+                """)
 
-                for i in post_tags:
-                    tag = reliq(i, ref=rq.ref)
-
+                for tag in post_tags:
                     post = tag.json(Path("xenforo2/post.reliq"))
 
                     uext = post["user_extras"]
@@ -329,12 +325,10 @@ class xenforo1(ForumExtractor):
             t = rq.json(Path("xenforo1/thread.reliq"))
             dict_add(ret, t)
 
-            rq = reliq(
-                rq.get_data().translate(str.maketrans("", "", "\n\t\r\a")), ref=rq.ref
-            )
+            rq = reliq(rq.get_data(), ref=rq.ref)
             posts = []
 
-            for rq in self.next(rq, settings, state, path, trim=True):
+            for rq in self.next(rq, settings, state, path):
                 for i in rq.filter(
                     r"ol ( #messageList )( .messageList ); li #E>post-[0-9]* data-author l@[1]"
                 ).self():
