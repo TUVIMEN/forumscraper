@@ -18,12 +18,34 @@ def strtosha256(string):
     return hashlib.sha256(string).hexdigest()
 
 
+_trim_table = str.maketrans("\t\n\r\a\v\f\v", "       ", "")
+
+# Elements whose whitespace is significant in HTML (code blocks, text areas).
+_preserved_elements = re.compile(
+    r"(<(pre|textarea)\b[^>]*>)(.*?)(</\2\s*>)", flags=re.IGNORECASE | re.DOTALL
+)
+_whitespace_refs = {" ": "&#32;", "\t": "&#9;", "\n": "&#10;", "\r": "&#13;"}
+
+
+def _keep_whitespace(match):
+    # whitespace in text nodes is written as numeric character references, which
+    # mean the same in HTML but contain no raw whitespace, so the result still
+    # has no newlines (callers rely on "\n" as a separator); tags are left as is
+    content = re.sub(
+        r"(<[^>]*>)|([ \t\n\r])",
+        lambda m: m.group(1) or _whitespace_refs[m.group(2)],
+        match.group(3),
+    )
+    return match.group(1) + content + match.group(4)
+
+
 def smarttrim(src):
     # turns " \v i am a   \a \n \n \a test  \a " to "i am a test"
+    # whitespace inside <pre> and <textarea> is kept as character references
+    # (e.g. "&#10;"), so code blocks keep their line breaks and indentation
 
-    return " ".join(
-        src.translate(str.maketrans("\t\n\r\a\v\f\v", "       ", "")).split()
-    )
+    src = _preserved_elements.sub(_keep_whitespace, src)
+    return " ".join(src.translate(_trim_table).split())
 
 
 def settings_copy(

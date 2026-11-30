@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from ..defs import Outputs, reliq
-from ..utils import dict_add, conv_short_size
+from ..utils import dict_add, conv_short_size, smarttrim
 from .common import ItemExtractor, ForumExtractor, ForumExtractorIdentify
 from .identify import identify_xenforo1, identify_xenforo2
 
@@ -107,7 +107,7 @@ class xenforo2(ForumExtractor):
             posts = []
 
             rq = reliq(
-                rq.get_data().translate(str.maketrans("", "", "\n\t\r\a")), ref=rq.ref
+                smarttrim(rq.get_data()), ref=rq.ref
             )
 
             for rq in self.next(rq, settings, state, path, trim=True):
@@ -337,7 +337,7 @@ class xenforo1(ForumExtractor):
             dict_add(ret, t)
 
             rq = reliq(
-                rq.get_data().translate(str.maketrans("", "", "\n\t\r\a")), ref=rq.ref
+                smarttrim(rq.get_data()), ref=rq.ref
             )
             posts = []
 
