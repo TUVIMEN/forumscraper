@@ -9,7 +9,6 @@ from ..utils import dict_add, conv_short_size
 from .common import ItemExtractor, ForumExtractor, ForumExtractorIdentify
 from .identify import identify_xenforo1, identify_xenforo2
 
-
 guesslist = [
     {
         "func": "get_thread",
@@ -41,12 +40,10 @@ class xenforo2(ForumExtractor):
             ]
 
         def get_search_user(self, rq, state, first_delim, xfToken, settings):
-            user_url = rq.json(
-                r""" .url.U {
+            user_url = rq.json(r""" .url.U {
                     h4 class=b>message-name,
                     div .MessageCard__avatar
-                }; [0] a data-user-id href | "%(href)v" """
-            )["url"]
+                }; [0] a data-user-id href | "%(href)v" """)["url"]
             if len(user_url) > 0:
                 self.user.get(
                     "users",
@@ -68,12 +65,10 @@ class xenforo2(ForumExtractor):
 
         def get_reactions(self, rq, first_delim, xfToken, settings, state):
             ret = []
-            reactions_url = rq.json(
-                r""" .url.U {
+            reactions_url = rq.json(r""" .url.U {
                         a .reactionsBar-link href,
                         div #b>reactions-bar-; a .list-reacts href
-                    }; [0] @ | "%(href)v" """
-            )["url"]
+                    }; [0] @ | "%(href)v" """)["url"]
 
             if len(reactions_url) > 0:
                 reactions_url = "{}{}_xfRequestUri=&_xfWithData=1&_xfToken={}&_xfResponseType=json".format(
@@ -111,15 +106,13 @@ class xenforo2(ForumExtractor):
             )
 
             for rq in self.next(rq, settings, state, path, trim=True):
-                post_tags = rq.search(
-                    r"""
+                post_tags = rq.search(r"""
                         [0] div c@[2:] .california-article-post,
                         div #E>(js-)?post-[0-9]+ ||
                         div #thread-main-section; div .MessageCard l@[1] | "%i\n" ||
                         article id ||
                         div .block-container; div .MessageCard | "%i\n"
-                """
-                ).split("\n")[:-1]
+                """).split("\n")[:-1]
 
                 for i in post_tags:
                     tag = reliq(i, ref=rq.ref)
