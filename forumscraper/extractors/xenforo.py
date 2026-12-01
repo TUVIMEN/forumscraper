@@ -220,7 +220,7 @@ class xenforo2(ForumExtractor):
         url = rq.search(
             r'div .block-outer; [0] a .pageNav-jump .pageNav-jump--next href | "%(href)v"'
         )
-        if not re.search(r"/page-[0-9]*(\?.*)?/?(#.*)?$", url):
+        if not re.search(r"(^|/|\./)page-[0-9]+(\?.*)?/?(#.*)?$", url):
             return ""
         return url
 
@@ -373,10 +373,8 @@ class xenforo1(ForumExtractor):
 
     def get_next_page(self, rq):
         url = rq.search(
-            r'nav; [0] a class href=Be>"/page-[0-9]*" i@B>"^[^0-9]*&gt;" | "%(href)v"'
+            r'nav; [0] a class href=Ee>"/page-[0-9]+" i@B>"^[^0-9]*&gt;" | "%(href)v"'
         )
-        if not re.search(r"/page-[0-9]+$", url):
-            return ""
         return url
 
     def get_tag(self, url, rq=None, state=None, depth=0, **kwargs):
